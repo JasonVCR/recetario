@@ -18,51 +18,33 @@ React 19 · TypeScript · Vite · Tailwind CSS · PWA
 - `/src/components/Garantia.tsx` — Presenta el texto exacto de la garantía de 30 días y conserva visible el marcador de correo.
 - `/src/components/CtaFinal.tsx` — Cierra la página con el título, botón de compra y microcopy exactos.
 
-## Instalación
+## Publicar en Cloudflare Workers
+
+El archivo `wrangler.jsonc` configura el Worker `recetasairfrier` como sitio estático: sirve la carpeta `./dist` y devuelve `index.html` en cualquier ruta. Un Worker no acepta el código fuente suelto: primero hay que compilar con `npm run build`. El ZIP del proyecto solo contiene el código fuente, no una carpeta `dist/` compilada.
+
+### Opción A: Cloudflare compila desde GitHub (Workers Builds)
+
+1. En el panel de Cloudflare abre el Worker `recetasairfrier` → **Settings** → **Build**.
+2. Conecta el repositorio `recetario` de GitHub (la rama con `wrangler.jsonc`; si usas `main`, acepta antes la solicitud de cambios).
+3. Comando de compilación: `npm run build`
+4. Comando de despliegue: `npx wrangler deploy`
+5. Guarda y lanza un despliegue. La landing quedará en la dirección `workers.dev` del Worker.
+
+### Opción B: desde un equipo con Node.js
+
+Requiere Node.js 20.19 o superior y haber iniciado sesión en Cloudflare con Wrangler:
 
 ```bash
-npm install
-npm run dev    # desarrollo (Vite)
-npm run build  # build de producción → dist/
+npm install && npm run build && npx wrangler deploy
 ```
 
-## Variables de entorno
+### Opción C: sin Cloudflare
 
-Copia `.env.example` a `.env.local` y completa:
-
-- `VITE_SUPABASE_URL` — URL de tu proyecto Supabase (Settings → API).
-- `VITE_SUPABASE_ANON_KEY` — anon/publishable key del mismo proyecto.
-
-Las variables `VITE_*` son públicas en el navegador: **nunca** pongas la `service_role` ni otros secretos aquí.
-
-## Conexión Supabase (manual)
-
-1. Crea (o reutiliza) un proyecto en [supabase.com](https://supabase.com) y copia URL + anon key a `.env.local`.
-2. Aplica los SQL de `/supabase/migrations` en orden (SQL Editor del dashboard, o `supabase db push` con la CLI).
-3. Si el repo trae `/supabase/functions`, publícalas con `supabase functions deploy <nombre>` (CLI logueada en tu proyecto).
-4. Configura los secrets que cada function lea con `Deno.env.get(...)` en Dashboard → Edge Functions → Secrets.
-
-## Configuración Hotmart
-
-1. Crea tus credenciales en Hotmart (Herramientas → Credenciales de desarrollador).
-2. Configura estos secrets en las Edge Functions de TU Supabase (nunca en el código): `HOTMART_CLIENT_ID`, `HOTMART_CLIENT_SECRET`, `HOTMART_BASIC_TOKEN`, `HOTMART_HOTTOK` y `HOTMART_RECONCILE_SECRET` (32 bytes aleatorios).
-3. Registra el webhook (Webhook 2.0) apuntando a la function `hotmart-webhook` de tu proyecto y envía el evento de prueba.
-4. La reconciliación programada usa `HOTMART_RECONCILE_SECRET`; guárdalo también en Vault si programas el cron con pg_cron.
-
-## Deploy en Vercel
-
-1. Importa el repositorio en [vercel.com](https://vercel.com) (framework: Vite).
-2. Build command `npm run build`, output `dist/`.
-3. Carga las variables `VITE_*` de `.env.example` en Settings → Environment Variables.
-4. En Supabase → Auth → URL Configuration agrega el dominio de Vercel a los redirects si tu app usa login.
-
-## Integración continua
-
-El workflow `.github/workflows/cosmos-build.yml` valida el build en cada push y, si falta `package-lock.json`, lo genera y propone un PR con el lockfile.
+Si prefieres no pasar por Cloudflare, pulsa **Publicar** en la parte superior de Cosmos: obtienes una dirección pública de la landing sin compilar nada.
 
 ## Navegación
 
-SPA con React Router y fallback de navegación para publicación.
+La landing es una página pública de una sola ruta; sus botones de compra abren el enlace de Hotmart en una pestaña nueva.
 
 ---
 
